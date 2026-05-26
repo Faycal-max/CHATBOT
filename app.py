@@ -2542,6 +2542,19 @@ def chat():
         # ── ينتظر: اسم الكتاب للتلخيص ──
         book = get_book_by_titre(resolved_input)
         if book:
+            stored_summary = get_book_summary(book["id"])
+            if stored_summary:
+                reply = stored_summary.strip()
+                add_to_history(user_id, "user", user_input, "text_summary")
+                add_to_history(user_id, "bot", reply)
+                _db_save(user_id, user_email, user_input, reply)
+                user_state[user_id] = None
+                return jsonify({
+                    "reply": reply,
+                    "intent": "text_summary",
+                    "state": user_state.get(user_id),
+                    "history_length": len(get_history(user_id))
+                })
             return jsonify({
                 "stream_required": True,
                 "stream_type": "summary",
@@ -2586,6 +2599,19 @@ def chat():
         else:
             book = get_book_by_titre(user_input)
             if book:
+                stored_summary = get_book_summary(book["id"])
+                if stored_summary:
+                    reply = stored_summary.strip()
+                    add_to_history(user_id, "user", user_input, "text_summary")
+                    add_to_history(user_id, "bot", reply)
+                    _db_save(user_id, user_email, user_input, reply)
+                    user_state[user_id] = None
+                    return jsonify({
+                        "reply": reply,
+                        "intent": "text_summary",
+                        "state": user_state.get(user_id),
+                        "history_length": len(get_history(user_id))
+                    })
                 return jsonify({
                     "stream_required": True,
                     "stream_type": "summary",
@@ -2663,6 +2689,19 @@ def chat():
                 if last_book and has_ref:
                     book = get_book_by_titre(last_book)
                     if book:
+                        stored_summary = get_book_summary(book["id"])
+                        if stored_summary:
+                            reply = stored_summary.strip()
+                            add_to_history(user_id, "user", user_input, "text_summary")
+                            add_to_history(user_id, "bot", reply)
+                            _db_save(user_id, user_email, user_input, reply)
+                            user_state[user_id] = None
+                            return jsonify({
+                                "reply": reply,
+                                "intent": "text_summary",
+                                "state": user_state.get(user_id),
+                                "history_length": len(get_history(user_id))
+                            })
                         return jsonify({
                             "stream_required": True,
                             "stream_type": "summary",
@@ -3173,6 +3212,98 @@ def admin_delete_book(book_id):
         return jsonify({"error": str(e)}), 500
  
  
+# ══════════════════════════════════════════════════════════════
+#  6b. /admin/books/<id>  PUT  —  تعديل معلومات كتاب
+# ══════════════════════════════════════════════════════════════
+@app.route('/admin/books/<int:book_id>', methods=['PUT'])
+def admin_update_book(book_id):
+    try:
+        existing = db_fetchone("SELECT id FROM book WHERE id=%s", (book_id,))
+        if not existing:
+            return jsonify({"error": "الكتاب غير موجود"}), 404
+
+        body      = request.get_json(force=True)
+        titre     = (body.get('titre') or '').strip()
+        category  = (body.get('category') or '').strip() or None
+
+        if not titre:
+            return jsonify({"error": "titre is required"}), 422
+
+        db_execute(
+            "UPDATE book SET titre=%s, category=%s WHERE id=%s",
+            (titre, category, book_id)
+        )
+        return jsonify({"message": "تم تعديل الكتاب بنجاح"})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+# ══════════════════════════════════════════════════════════════
+#  6c. /admin/books/<id>/summarize  POST  —  توليد ملخص وحفظه
+# ══════════════════════════════════════════════════════════════
+@app.route('/admin/books/<int:book_id>/summarize', methods=['POST'])
+def admin_summarize_book(book_id):
+    """توليد ملخص لكتاب من أجزائه المخزنة وحفظه في قاعدة البيانات."""
+    try:
+        book = db_fetchone("SELECT id, titre, summary FROM book WHERE id=%s", (book_id,))
+        if not book:
+            return jsonify({"error": "الكتاب غير موجود"}), 404
+
+        chunks = get_book_chunks(book_id, limit=15)
+        if not chunks:
+            return jsonify({"error": "لا توجد أجزاء نصية لهذا الكتاب. يرجى رفع ملف PDF أو DOCX أولاً."}), 422
+
+        full_text = "\n\n".join(
+            chunk["chunk_text"] if isinstance(chunk, dict) else str(chunk)
+            for chunk in chunks
+        )
+
+        body = request.get_json(silent=True) or {}
+        lang = body.get("lang", "arabic")
+
+        generated_summary = summarize_with_mistral(
+            book["titre"], full_text, len(chunks), lang
+        )
+
+        if not generated_summary:
+            return jsonify({"error": "فشل توليد الملخص. تأكد من أن Ollama يعمل."}), 502
+
+        db_execute(
+            "UPDATE book SET summary=%s WHERE id=%s",
+            (generated_summary, book_id)
+        )
+
+        return jsonify({
+            "success": True,
+            "book_id": book_id,
+            "summary": generated_summary,
+            "message": "تم توليد الملخص وحفظه بنجاح"
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+# ══════════════════════════════════════════════════════════════
+#  6d. /admin/books/<id>/summary  GET  —  جلب ملخص كتاب
+# ══════════════════════════════════════════════════════════════
+@app.route('/admin/books/<int:book_id>/summary', methods=['GET'])
+def admin_get_book_summary(book_id):
+    """جلب الملخص المخزن لكتاب معين."""
+    try:
+        book = db_fetchone("SELECT id, titre, summary FROM book WHERE id=%s", (book_id,))
+        if not book:
+            return jsonify({"error": "الكتاب غير موجود"}), 404
+
+        return jsonify({
+            "book_id": book_id,
+            "titre": book["titre"],
+            "summary": book.get("summary") or None,
+            "has_summary": bool(book.get("summary"))
+        })
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
 # ══════════════════════════════════════════════════════════════
 #  7.  /admin/users  —  قائمة المستخدمين
 # ══════════════════════════════════════════════════════════════
