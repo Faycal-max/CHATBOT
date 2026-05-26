@@ -449,7 +449,15 @@ async function loadAllBooks() {
           <td><div class="book-name">${escHtml(b.titre)}</div></td>
           <td style="color:#666;font-size:12px">${escHtml(b.category || '—')}</td>
           <td style="color:#aaa;font-size:11.5px">${shortDate(b.created_at)}</td>
-          <td>
+          <td style="display:flex;gap:6px;align-items:center">
+            <button onclick="openEditModal(${b.id}, '${escHtml(b.titre||'')}', '${escHtml(b.category||'')}')"
+              style="background:#f0f6ff;border:1px solid #378add30;color:#185fa5;
+                     padding:4px 12px;border-radius:20px;font-size:11px;cursor:pointer;font-family:inherit;
+                     display:inline-flex;align-items:center;gap:4px;transition:all .13s"
+              onmouseover="this.style.background='#dbeafe'"
+              onmouseout="this.style.background='#f0f6ff'">
+              <i class="ti ti-pencil"></i> تعديل
+            </button>
             <button onclick="deleteBook(${b.id}, this)"
               style="background:#fff0f0;border:1px solid #fca5a5;color:#a32d2d;
                      padding:4px 12px;border-radius:20px;font-size:11px;cursor:pointer;font-family:inherit">
@@ -478,6 +486,55 @@ async function deleteBook(id, btn) {
     btn.disabled = false;
     btn.innerHTML = '<i class="ti ti-trash"></i> حذف';
     showToast('خطأ: ' + err.message, 'error');
+  }
+}
+
+// ══════════════════════════════════════════════════
+//  5b. EDIT BOOK MODAL
+// ══════════════════════════════════════════════════
+function openEditModal(id, titre, category) {
+  document.getElementById('editBookId').value       = id;
+  document.getElementById('editBookTitre').value    = titre || '';
+  document.getElementById('editBookCategory').value = category || '';
+  document.getElementById('editBookModal').style.display = 'flex';
+}
+
+function closeEditModal() {
+  document.getElementById('editBookModal').style.display = 'none';
+}
+
+async function saveBookEdit() {
+  const id       = document.getElementById('editBookId').value;
+  const titre    = document.getElementById('editBookTitre').value.trim();
+  const category = document.getElementById('editBookCategory').value.trim();
+  const saveBtn  = document.getElementById('saveEditBtn');
+
+  if (!titre) {
+    showToast('⚠️ عنوان الكتاب مطلوب', 'error');
+    return;
+  }
+
+  saveBtn.disabled  = true;
+  saveBtn.innerHTML = '<div class="spinner" style="width:14px;height:14px;border-width:2px"></div> جارٍ الحفظ...';
+
+  try {
+    const res = await fetch(`${API_BASE || window.location.origin}/admin/books/${id}`, {
+      method:  'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ titre, category })
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || 'فشل التعديل');
+
+    closeEditModal();
+    showToast('✅ تم تعديل الكتاب بنجاح');
+    loadAllBooks();
+    loadStats();
+  } catch (err) {
+    showToast('❌ خطأ: ' + err.message, 'error');
+  } finally {
+    saveBtn.disabled  = false;
+    saveBtn.innerHTML = '<i class="ti ti-device-floppy"></i> حفظ التعديلات';
   }
 }
 
