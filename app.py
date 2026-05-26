@@ -3213,6 +3213,32 @@ def admin_delete_book(book_id):
  
  
 # ══════════════════════════════════════════════════════════════
+#  6b. /admin/books/<id>  PUT  —  تعديل معلومات كتاب
+# ══════════════════════════════════════════════════════════════
+@app.route('/admin/books/<int:book_id>', methods=['PUT'])
+def admin_update_book(book_id):
+    try:
+        existing = db_fetchone("SELECT id FROM book WHERE id=%s", (book_id,))
+        if not existing:
+            return jsonify({"error": "الكتاب غير موجود"}), 404
+
+        body      = request.get_json(force=True)
+        titre     = (body.get('titre') or '').strip()
+        category  = (body.get('category') or '').strip() or None
+
+        if not titre:
+            return jsonify({"error": "titre is required"}), 422
+
+        db_execute(
+            "UPDATE book SET titre=%s, category=%s WHERE id=%s",
+            (titre, category, book_id)
+        )
+        return jsonify({"message": "تم تعديل الكتاب بنجاح"})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+# ══════════════════════════════════════════════════════════════
 #  7.  /admin/users  —  قائمة المستخدمين
 # ══════════════════════════════════════════════════════════════
 @app.route('/admin/users')
