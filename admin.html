@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة إدارة UTMB Library</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  
+  <link rel="stylesheet" href="admin.css">
+  
+<base target="_blank">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ══════════════════════════════
+       SIDEBAR
+  ══════════════════════════════ -->
+  <aside class="sidebar">
+
+    <div class="sidebar-brand">
+      <div class="brand-orb">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="1.8">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M2 12h20"/>
+          <path d="M12 2a15 15 0 010 20"/>
+          <path d="M12 2a15 15 0 000 20"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">UTMB Library</div>
+        <div class="brand-sub">لوحة الإدارة</div>
+      </div>
+    </div>
+
+    <div class="sidebar-inner">
+      <div class="nav-section">
+        <div class="nav-label">الرئيسية</div>
+        <a class="nav-item active" href="#" data-page="dashboard">
+          <i class="ti ti-layout-dashboard"></i>
+          لوحة التحكم
+        </a>
+        <a class="nav-item" href="#" data-page="books">
+          <i class="ti ti-book"></i>
+          الكتب
+          <span class="nav-badge">0</span>
+        </a>
+        <a class="nav-item" href="#" data-page="users">
+          <i class="ti ti-users"></i>
+          المستخدمون
+          <span class="nav-badge">0</span>
+        </a>
+        <a class="nav-item" href="#" data-page="conversations">
+          <i class="ti ti-message"></i>
+          المحادثات
+          <span class="nav-badge">0</span>
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">الأدوات</div>
+        <a class="nav-item" href="#" data-page="categories">
+          <i class="ti ti-category"></i>
+          التصنيفات
+        </a>
+        <a class="nav-item" href="#" data-page="upload">
+          <i class="ti ti-file-upload"></i>
+          رفع ملف PDF/Word
+        </a>
+        <a class="nav-item" href="#" data-page="stats">
+          <i class="ti ti-chart-bar"></i>
+          الإحصائيات
+        </a>
+        <a class="nav-item" href="#" data-page="settings">
+          <i class="ti ti-settings"></i>
+          الإعدادات
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-label">التنقل</div>
+        <a class="nav-item" href="index.html" id="gotoChatBtn" target="_self">
+          <i class="ti ti-message-chatbot"></i>
+          صفحة الشات
+          <span class="nav-badge" style="background:rgba(55,138,221,.15);color:#185fa5">↗</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="admin-row">
+        <div class="admin-avatar">م</div>
+        <div>
+          <div class="admin-name">مدير النظام</div>
+          <div class="admin-role">Admin</div>
+        </div>
+        <button class="logout-btn" id="logoutBtn" title="تسجيل خروج">
+          <i class="ti ti-logout"></i>
+        </button>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- ══════════════════════════════
+       MAIN
+  ══════════════════════════════ -->
+  <div class="main">
+
+    <div class="topbar">
+      <div class="topbar-title" id="topbarTitle">لوحة التحكم</div>
+      <button class="topbar-btn" id="refreshBtn">
+        <i class="ti ti-refresh"></i> تحديث
+      </button>
+      <a class="topbar-btn" href="index.html" target="_self" style="text-decoration:none;color:#185fa5;border-color:#378add20;background:#f0f6ff">
+        <i class="ti ti-message-chatbot"></i> صفحة الشات
+      </a>
+      <button class="topbar-btn" id="topbarUser">
+        <i class="ti ti-user-circle"></i>
+        مرحباً، مدير النظام
+      </button>
+    </div>
+
+    <div class="content">
+
+      <!-- ══════ صفحة: لوحة التحكم ══════ -->
+      <div id="page-dashboard">
+
+        <div class="page-header">
+          <h1>لوحة التحكم</h1>
+          <p>مرحباً بك في نظام إدارة مكتبة UTMB</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-label">إجمالي الكتب</div>
+              <div class="stat-icon si-green"><i class="ti ti-book"></i></div>
+            </div>
+            <div class="stat-num">—</div>
+            <div class="stat-trend up"><i class="ti ti-trending-up"></i> جارٍ التحميل...</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-label">المستخدمون</div>
+              <div class="stat-icon si-blue"><i class="ti ti-users"></i></div>
+            </div>
+            <div class="stat-num">—</div>
+            <div class="stat-trend up"><i class="ti ti-trending-up"></i> جارٍ التحميل...</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-label">المحادثات</div>
+              <div class="stat-icon si-amber"><i class="ti ti-message"></i></div>
+            </div>
+            <div class="stat-num">—</div>
+            <div class="stat-trend up"><i class="ti ti-trending-up"></i> جارٍ التحميل...</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-top">
+              <div class="stat-label">إجمالي الرسائل</div>
+              <div class="stat-icon si-red"><i class="ti ti-chart-bar"></i></div>
+            </div>
+            <div class="stat-num">—</div>
+            <div class="stat-trend up"><i class="ti ti-trending-up"></i> جارٍ التحميل...</div>
+          </div>
+        </div>
+
+        <!-- الدونات -->
+        <div class="panel">
+          <div class="panel-head">
+            <div class="panel-title">إحصائيات الأصناف</div>
+          </div>
+          <div class="donut-wrap">
+            <svg class="donut-svg" viewBox="0 0 100 100" width="130" height="130">
+              <circle cx="50" cy="50" r="38" fill="none" stroke="#e8e8e8" stroke-width="16"/>
+            </svg>
+            <div class="legend"></div>
+          </div>
+        </div>
+
+        <!-- الصف السفلي: كتب على اليسار + محادثات على اليمين -->
+        <div class="bottom-row">
+
+          <!-- آخر الكتب (يسار) -->
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">آخر الكتب المضافة</div>
+              <button class="btn-add" id="openUploadBtn">
+                <i class="ti ti-upload"></i> رفع كتاب
+              </button>
+            </div>
+            <div class="books-grid" id="booksGrid">
+              <p style="color:#aaa;font-size:12px;grid-column:1/-1;text-align:center">جارٍ التحميل...</p>
+            </div>
+          </div>
+
+          <!-- أحدث المحادثات (يمين) -->
+          <div class="panel">
+            <div class="panel-head">
+              <div class="panel-title">أحدث المحادثات</div>
+              <button class="panel-link" id="viewAllConvBtn">عرض الكل</button>
+            </div>
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>العنوان</th>
+                  <th>المستخدم</th>
+                  <th>آخر تحديث</th>
+                  <th>الحالة</th>
+                </tr>
+              </thead>
+              <tbody id="convTableBody">
+                <tr><td colspan="4" style="color:#aaa;text-align:center;padding:16px">جارٍ التحميل...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+        </div>
+      </div>
+      <!-- end page-dashboard -->
+
+      <!-- ══════ صفحة: رفع ملف ══════ -->
+      <div id="page-upload" style="display:none">
+        <div class="page-header">
+          <h1>رفع كتاب PDF / Word</h1>
+          <p>ارفع ملفاً ليتم استخراج نصه وحفظه تلقائياً في قاعدة البيانات</p>
+        </div>
+        <div class="panel" style="max-width:560px">
+          <div id="dropZone" class="drop-zone">
+            <i class="ti ti-cloud-upload" style="font-size:40px;color:#2ee8a5;margin-bottom:8px"></i>
+            <p style="font-size:14px;font-weight:500;color:#333">اسحب الملف هنا أو اضغط للاختيار</p>
+            <p style="font-size:11.5px;color:#aaa;margin-top:4px">PDF أو DOCX — الحد الأقصى 50 MB</p>
+            <input type="file" id="fileInput" accept=".pdf,.docx" style="display:none">
+          </div>
+          <div id="uploadInfo" style="display:none;margin-top:14px">
+            <div style="display:flex;align-items:center;gap:10px;padding:12px;background:#f9f9f9;border-radius:8px;border:1px solid #eee">
+              <i class="ti ti-file-text" style="font-size:22px;color:#378add"></i>
+              <div style="flex:1">
+                <div id="uploadFileName" style="font-size:13px;font-weight:500;color:#222"></div>
+                <div id="uploadFileSize" style="font-size:11px;color:#aaa"></div>
+              </div>
+              <button id="clearFileBtn" style="background:none;border:none;color:#bbb;cursor:pointer;font-size:18px">✕</button>
+            </div>
+            <div style="margin-top:10px">
+              <label style="font-size:12px;color:#555;display:block;margin-bottom:4px">التصنيف (اختياري)</label>
+              <input id="uploadCategory" type="text" placeholder="مثال: علوم الحاسوب"
+                style="width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit;outline:none">
+            </div>
+            <button id="doUploadBtn" class="btn-add" style="margin-top:14px;width:100%;justify-content:center">
+              <i class="ti ti-database-import"></i> حفظ في قاعدة البيانات
+            </button>
+          </div>
+          <div id="uploadProgress" style="display:none;margin-top:14px">
+            <div style="background:#f0fdf9;border:1px solid #a7f3d0;border-radius:8px;padding:14px">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+                <div class="spinner"></div>
+                <span id="uploadStatusText" style="font-size:13px;color:#007a50">جارٍ المعالجة...</span>
+              </div>
+              <div style="background:#d1fae5;border-radius:4px;height:6px;overflow:hidden">
+                <div id="progressBar" style="height:100%;background:#00c17a;width:0%;transition:width .4s"></div>
+              </div>
+            </div>
+          </div>
+          <div id="uploadResult" style="display:none;margin-top:14px"></div>
+        </div>
+      </div>
+
+      <!-- ══════ صفحة: الكتب ══════ -->
+      <div id="page-books" style="display:none">
+        <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-direction:row">
+          <div><h1>الكتب</h1><p>قائمة جميع الكتب المحفوظة</p></div>
+          <button class="btn-add" id="uploadFromBooksBtn"><i class="ti ti-upload"></i> رفع كتاب</button>
+        </div>
+        <div class="panel">
+          <table class="data-table" id="allBooksTable">
+            <thead><tr><th>#</th><th>العنوان</th><th>التصنيف</th><th>تاريخ الإضافة</th><th>إجراء</th></tr></thead>
+            <tbody><tr><td colspan="5" style="text-align:center;color:#aaa;padding:20px">جارٍ التحميل...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══════ صفحة: المستخدمون ══════ -->
+      <div id="page-users" style="display:none">
+        <div class="page-header"><h1>المستخدمون</h1><p>قائمة المستخدمين المسجلين</p></div>
+        <div class="panel">
+          <table class="data-table" id="usersTable">
+            <thead><tr><th>#</th><th>الاسم</th><th>البريد</th><th>الدور</th><th>المحادثات</th><th>تغيير الدور</th></tr></thead>
+            <tbody><tr><td colspan="6" style="text-align:center;color:#aaa;padding:20px">جارٍ التحميل...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══════ صفحة: المحادثات ══════ -->
+      <div id="page-conversations" style="display:none">
+        <div class="page-header"><h1>المحادثات</h1><p>جميع محادثات المستخدمين</p></div>
+        <div class="panel">
+          <table class="data-table" id="allConvTable">
+            <thead><tr><th>#</th><th>العنوان</th><th>المستخدم</th><th>الرسائل</th><th>آخر تحديث</th></tr></thead>
+            <tbody><tr><td colspan="5" style="text-align:center;color:#aaa;padding:20px">جارٍ التحميل...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══════ صفحة: التصنيفات ══════ -->
+      <div id="page-categories" style="display:none">
+        <div class="page-header"><h1>التصنيفات</h1><p>توزيع الكتب حسب التصنيف</p></div>
+        <div class="panel">
+          <table class="data-table" id="catsTable">
+            <thead><tr><th>التصنيف</th><th>عدد الكتب</th><th>النسبة</th></tr></thead>
+            <tbody><tr><td colspan="3" style="text-align:center;color:#aaa;padding:20px">جارٍ التحميل...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ══════ صفحة: الإحصائيات ══════ -->
+      <div id="page-stats" style="display:none">
+        <div class="page-header"><h1>الإحصائيات</h1><p>ملخص إحصائي شامل</p></div>
+        <div class="stats-grid" id="statsDetailGrid"></div>
+      </div>
+
+      <!-- ══════ صفحة: الإعدادات ══════ -->
+      <div id="page-settings" style="display:none">
+        <div class="page-header"><h1>الإعدادات</h1><p>إعدادات النظام</p></div>
+        <div class="panel" style="max-width:480px">
+          <p style="font-size:13px;color:#555;margin-bottom:16px">عنوان API (Flask)</p>
+          <input id="settingsApiBase" type="text" value=""
+            style="width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit;outline:none;margin-bottom:12px"
+            placeholder="اتركه فارغاً إذا كان Flask على نفس السيرفر">
+          <button class="btn-add" id="saveSettingsBtn"><i class="ti ti-device-floppy"></i> حفظ</button>
+          <p id="settingsMsg" style="font-size:12px;margin-top:10px;color:#00a066"></p>
+        </div>
+      </div>
+
+    </div><!-- end content -->
+  </div><!-- end main -->
+</div><!-- end app -->
+
+<!-- input رفع ملف مخفي (مشترك) -->
+<input type="file" id="globalFileInput" accept=".pdf,.docx" style="display:none">
+
+<!-- ══════════════════════════════
+     MODAL: تعديل الكتاب
+══════════════════════════════ -->
+<div id="editBookModal" class="modal-overlay" style="display:none">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3><i class="ti ti-pencil"></i> تعديل الكتاب</h3>
+      <button class="modal-close" onclick="closeEditModal()" title="إغلاق">
+        <i class="ti ti-x"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editBookId">
+      <div class="modal-field">
+        <label for="editBookTitre">عنوان الكتاب</label>
+        <input type="text" id="editBookTitre" placeholder="أدخل عنوان الكتاب"
+          style="width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit;outline:none;transition:border-color .15s">
+      </div>
+      <div class="modal-field">
+        <label for="editBookCategory">التصنيف / المجال</label>
+        <input type="text" id="editBookCategory" placeholder="مثال: علوم الحاسوب"
+          style="width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px;font-size:13px;font-family:inherit;outline:none;transition:border-color .15s">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-secondary" onclick="closeEditModal()">إلغاء</button>
+      <button class="btn-add" id="saveEditBtn" onclick="saveBookEdit()">
+        <i class="ti ti-device-floppy"></i> حفظ التعديلات
+      </button>
+    </div>
+  </div>
+</div>
+
+
+
+<!-- ══════════════════════════════
+     MODAL: تغيير دور المستخدم
+══════════════════════════════ -->
+<div id="changeRoleModal" class="modal-overlay" style="display:none">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3><i class="ti ti-shield-check"></i> تغيير دور المستخدم</h3>
+      <button class="modal-close" onclick="closeRoleModal()" title="إغلاق">
+        <i class="ti ti-x"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="roleUserId">
+      <div style="margin-bottom:8px">
+        <div style="font-size:13px;font-weight:600;color:#111" id="roleUserName">—</div>
+        <div style="font-size:12px;color:#888" id="roleUserEmail">—</div>
+      </div>
+      <div class="modal-field">
+        <label>الدور الحالي</label>
+        <div id="roleCurrentBadge" style="margin-top:4px"></div>
+      </div>
+      <div class="modal-field">
+        <label for="roleSelect">الدور الجديد</label>
+        <select id="roleSelect"
+          style="width:100%;padding:10px 12px;border:1px solid #ddd;border-radius:8px;
+                 font-size:13px;font-family:inherit;outline:none;cursor:pointer;
+                 transition:border-color .15s;appearance:none;background:#fff">
+          <option value="user">👤 مستخدم عادي (user)</option>
+          <option value="admin">🛡️ مدير النظام (admin)</option>
+        </select>
+      </div>
+      <div style="background:#fff8e1;border:1px solid #ffe082;border-radius:8px;padding:10px;font-size:12px;color:#795548">
+        <i class="ti ti-alert-triangle" style="color:#f59e0b"></i>
+        تنبيه: منح صلاحية admin يتيح للمستخدم الوصول الكامل للوحة التحكم.
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-secondary" onclick="closeRoleModal()">إلغاء</button>
+      <button class="btn-add" id="saveRoleBtn" onclick="saveUserRole()">
+        <i class="ti ti-device-floppy"></i> حفظ التغيير
+      </button>
+    </div>
+  </div>
+</div>
+
+<script src="admin.js"></script>
+</body>
+</html>
