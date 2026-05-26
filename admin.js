@@ -51,9 +51,9 @@ async function testApiConnection() {
 }
 
 
-const CAT_COLORS = ['#2ee8a5','#378add','#ef9f27','#d4537e','#888780','#a78bfa','#fb923c','#34d399'];
+const CAT_COLORS = ['#3b82f6','#378add','#ef9f27','#d4537e','#888780','#a78bfa','#fb923c','#60a5fa'];
 const BOOK_COLORS = [
-  'linear-gradient(135deg,#2ee8a5,#00c17a)',
+  'linear-gradient(135deg,#3b82f6,#1a3fa0)',
   'linear-gradient(135deg,#378add,#185fa5)',
   'linear-gradient(135deg,#d4537e,#72243e)',
   'linear-gradient(135deg,#ef9f27,#854f0b)',
@@ -232,7 +232,7 @@ function initSettingsPage() {
     localStorage.setItem('api_base', API_BASE);
     if (msg) {
       msg.textContent = '✅ تم الحفظ — جاري تحديث الصفحة...';
-      msg.style.color = '#007a50';
+      msg.style.color = '#1a3fa0';
     }
 
     // إعادة تحميل الصفحة لتطبيق التغييرات
@@ -449,7 +449,15 @@ async function loadAllBooks() {
           <td><div class="book-name">${escHtml(b.titre)}</div></td>
           <td style="color:#666;font-size:12px">${escHtml(b.category || '—')}</td>
           <td style="color:#aaa;font-size:11.5px">${shortDate(b.created_at)}</td>
-          <td>
+          <td style="display:flex;gap:6px;align-items:center">
+            <button onclick="openEditModal(${b.id}, '${escHtml(b.titre||'')}', '${escHtml(b.category||'')}')"
+              style="background:#f0f6ff;border:1px solid #378add30;color:#185fa5;
+                     padding:4px 12px;border-radius:20px;font-size:11px;cursor:pointer;font-family:inherit;
+                     display:inline-flex;align-items:center;gap:4px;transition:all .13s"
+              onmouseover="this.style.background='#dbeafe'"
+              onmouseout="this.style.background='#f0f6ff'">
+              <i class="ti ti-pencil"></i> تعديل
+            </button>
             <button onclick="deleteBook(${b.id}, this)"
               style="background:#fff0f0;border:1px solid #fca5a5;color:#a32d2d;
                      padding:4px 12px;border-radius:20px;font-size:11px;cursor:pointer;font-family:inherit">
@@ -482,6 +490,55 @@ async function deleteBook(id, btn) {
 }
 
 // ══════════════════════════════════════════════════
+//  5b. EDIT BOOK MODAL
+// ══════════════════════════════════════════════════
+function openEditModal(id, titre, category) {
+  document.getElementById('editBookId').value       = id;
+  document.getElementById('editBookTitre').value    = titre || '';
+  document.getElementById('editBookCategory').value = category || '';
+  document.getElementById('editBookModal').style.display = 'flex';
+}
+
+function closeEditModal() {
+  document.getElementById('editBookModal').style.display = 'none';
+}
+
+async function saveBookEdit() {
+  const id       = document.getElementById('editBookId').value;
+  const titre    = document.getElementById('editBookTitre').value.trim();
+  const category = document.getElementById('editBookCategory').value.trim();
+  const saveBtn  = document.getElementById('saveEditBtn');
+
+  if (!titre) {
+    showToast('⚠️ عنوان الكتاب مطلوب', 'error');
+    return;
+  }
+
+  saveBtn.disabled  = true;
+  saveBtn.innerHTML = '<div class="spinner" style="width:14px;height:14px;border-width:2px"></div> جارٍ الحفظ...';
+
+  try {
+    const res = await fetch(`${API_BASE || window.location.origin}/admin/books/${id}`, {
+      method:  'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ titre, category })
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || 'فشل التعديل');
+
+    closeEditModal();
+    showToast('✅ تم تعديل الكتاب بنجاح');
+    loadAllBooks();
+    loadStats();
+  } catch (err) {
+    showToast('❌ خطأ: ' + err.message, 'error');
+  } finally {
+    saveBtn.disabled  = false;
+    saveBtn.innerHTML = '<i class="ti ti-device-floppy"></i> حفظ التعديلات';
+  }
+}
+
+// ══════════════════════════════════════════════════
 //  6. USERS PAGE
 // ══════════════════════════════════════════════════
 async function loadUsers() {
@@ -498,7 +555,7 @@ async function loadUsers() {
     users.forEach((u, i) => {
       const isAdmin  = (u.role || '').toLowerCase() === 'admin';
       const rolePill = isAdmin
-        ? `<span class="status-pill sp-active" style="background:rgba(0,193,122,.13);color:#007a50">🛡️ Admin</span>`
+        ? `<span class="status-pill sp-active" style="background:rgba(37,99,235,.13);color:#1a3fa0">🛡️ Admin</span>`
         : `<span class="status-pill sp-returned" style="background:rgba(55,138,221,.12);color:#185fa5">👤 User</span>`;
 
       tbody.insertAdjacentHTML('beforeend', `
@@ -537,7 +594,7 @@ function openRoleModal(id, name, email, currentRole) {
 
   const isAdmin = (currentRole || '').toLowerCase() === 'admin';
   document.getElementById('roleCurrentBadge').innerHTML = isAdmin
-    ? `<span class="status-pill sp-active" style="background:rgba(0,193,122,.13);color:#007a50">🛡️ Admin</span>`
+    ? `<span class="status-pill sp-active" style="background:rgba(37,99,235,.13);color:#1a3fa0">🛡️ Admin</span>`
     : `<span class="status-pill sp-returned" style="background:rgba(55,138,221,.12);color:#185fa5">👤 User</span>`;
 
   document.getElementById('roleSelect').value = isAdmin ? 'admin' : 'user';
@@ -792,7 +849,7 @@ async function doUploadFile() {
       if (res.ok) {
         resultDiv.innerHTML = `
           <div style="background:#f0fdf9;border:1px solid #a7f3d0;border-radius:8px;padding:16px;direction:rtl">
-            <p style="font-weight:600;color:#007a50;margin-bottom:6px">✅ تم حفظ الكتاب بنجاح</p>
+            <p style="font-weight:600;color:#1a3fa0;margin-bottom:6px">✅ تم حفظ الكتاب بنجاح</p>
             <p style="font-size:12.5px;color:#555">العنوان: <strong>${escHtml(json.titre || selectedFile.name)}</strong></p>
             <p style="font-size:12.5px;color:#555">عدد المقاطع: <strong>${json.chunks || '—'}</strong></p>
             <button onclick="clearFile()" class="btn-add" style="margin-top:12px">
@@ -839,7 +896,7 @@ function showToast(msg, type = 'success') {
   t.id = '__toast';
   const bg  = type === 'error' ? '#fff0f0' : '#f0fdf9';
   const bdr = type === 'error' ? '#fca5a5' : '#a7f3d0';
-  const clr = type === 'error' ? '#a32d2d' : '#007a50';
+  const clr = type === 'error' ? '#a32d2d' : '#1a3fa0';
   t.style.cssText = `position:fixed;top:14px;left:50%;transform:translateX(-50%);
     background:${bg};border:1px solid ${bdr};border-radius:8px;
     padding:10px 22px;font-size:13px;color:${clr};z-index:9999;
