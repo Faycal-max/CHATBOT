@@ -570,3 +570,51 @@ html, body {
 #usersTable td {
   vertical-align: middle;
 }
+
+/* ══════════════════════════════
+   Summary badges & modal
+══════════════════════════════ */
+.summary-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all .15s;
+  font-family: inherit;
+}
+.summary-badge--done {
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  color: #166534;
+}
+.summary-badge--done:hover {
+  background: #dcfce7;
+}
+.summary-badge--none {
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  color: #9a3412;
+}
+.summary-badge--none:hover {
+  background: #ffedd5;
+}
+
+.summary-content-box {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 16px;
+  max-height: 350px;
+  overflow-y: auto;
+  font-size: 13px;
+  line-height: 1.8;
+  color: #333;
+}
+
+.summary-text {
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}

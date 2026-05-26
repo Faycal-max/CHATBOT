@@ -433,23 +433,36 @@ async function loadCategories() {
 async function loadAllBooks() {
   const tbody = document.querySelector('#allBooksTable tbody');
   if (!tbody) return;
-  tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#aaa;padding:20px">جارٍ التحميل...</td></tr>';
+  tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#aaa;padding:20px">جارٍ التحميل...</td></tr>';
   try {
     const res = await apiFetch('/admin/books', { limit: 50 });
     const books = res.data || res;
     tbody.innerHTML = '';
     if (!books.length) {
-      tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#aaa;padding:20px">لا توجد كتب</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#aaa;padding:20px">لا توجد كتب</td></tr>';
       return;
     }
     books.forEach((b, i) => {
+      const hasSummary = b.summary && b.summary.trim().length > 0;
+      const summaryBadge = hasSummary
+        ? `<span class="summary-badge summary-badge--done" onclick="openSummaryModal(${b.id}, '${escHtml(b.titre||'')}')"><i class="ti ti-check"></i> موجود</span>`
+        : `<span class="summary-badge summary-badge--none" onclick="openSummaryModal(${b.id}, '${escHtml(b.titre||'')}')"><i class="ti ti-alert-circle"></i> غير موجود</span>`;
       tbody.insertAdjacentHTML('beforeend', `
         <tr>
           <td style="color:#aaa;font-size:11px">${i + 1}</td>
           <td><div class="book-name">${escHtml(b.titre)}</div></td>
           <td style="color:#666;font-size:12px">${escHtml(b.category || '—')}</td>
           <td style="color:#aaa;font-size:11.5px">${shortDate(b.created_at)}</td>
+          <td>${summaryBadge}</td>
           <td style="display:flex;gap:6px;align-items:center">
+            <button onclick="openSummaryModal(${b.id}, '${escHtml(b.titre||'')}')"
+              style="background:#f0fdf4;border:1px solid #86efac;color:#166534;
+                     padding:4px 12px;border-radius:20px;font-size:11px;cursor:pointer;font-family:inherit;
+                     display:inline-flex;align-items:center;gap:4px;transition:all .13s"
+              onmouseover="this.style.background='#dcfce7'"
+              onmouseout="this.style.background='#f0fdf4'">
+              <i class="ti ti-file-text"></i> تلخيص
+            </button>
             <button onclick="openEditModal(${b.id}, '${escHtml(b.titre||'')}', '${escHtml(b.category||'')}')"
               style="background:#f0f6ff;border:1px solid #378add30;color:#185fa5;
                      padding:4px 12px;border-radius:20px;font-size:11px;cursor:pointer;font-family:inherit;
@@ -468,7 +481,7 @@ async function loadAllBooks() {
       `);
     });
   } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="5" style="color:#e53e3e;padding:12px">خطأ: ${escHtml(err.message)}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="6" style="color:#e53e3e;padding:12px">خطأ: ${escHtml(err.message)}</td></tr>`;
   }
 }
 
@@ -535,6 +548,78 @@ async function saveBookEdit() {
   } finally {
     saveBtn.disabled  = false;
     saveBtn.innerHTML = '<i class="ti ti-device-floppy"></i> حفظ التعديلات';
+  }
+}
+
+// ══════════════════════════════════════════════════
+//  5c. SUMMARY MODAL
+// ══════════════════════════════════════════════════
+async function openSummaryModal(bookId, titre) {
+  document.getElementById('summaryBookId').value = bookId;
+  document.getElementById('summaryBookTitle').textContent = titre || '—';
+  document.getElementById('summaryContent').innerHTML = '<p style="color:#aaa;text-align:center;padding:20px">جارٍ التحميل...</p>';
+  document.getElementById('summaryLoading').style.display = 'none';
+  document.getElementById('generateSummaryBtn').disabled = false;
+  document.getElementById('generateSummaryBtn').innerHTML = '<i class="ti ti-sparkles"></i> توليد ملخص';
+  document.getElementById('summaryModal').style.display = 'flex';
+
+  try {
+    const res = await fetch(`${API_BASE || window.location.origin}/admin/books/${bookId}/summary`);
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || 'فشل جلب الملخص');
+
+    if (json.has_summary && json.summary) {
+      document.getElementById('summaryContent').innerHTML =
+        `<div class="summary-text">${escHtml(json.summary).replace(/\n/g, '<br>')}</div>`;
+      document.getElementById('generateSummaryBtn').innerHTML = '<i class="ti ti-refresh"></i> إعادة التوليد';
+    } else {
+      document.getElementById('summaryContent').innerHTML =
+        '<p style="color:#aaa;text-align:center;padding:20px">لا يوجد ملخص بعد. اضغط على "توليد ملخص" لإنشاء ملخص تلقائي.</p>';
+    }
+  } catch (err) {
+    document.getElementById('summaryContent').innerHTML =
+      `<p style="color:#e53e3e;text-align:center;padding:20px">خطأ: ${escHtml(err.message)}</p>`;
+  }
+}
+
+function closeSummaryModal() {
+  document.getElementById('summaryModal').style.display = 'none';
+}
+
+async function generateSummary() {
+  const bookId = document.getElementById('summaryBookId').value;
+  const btn = document.getElementById('generateSummaryBtn');
+
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner" style="width:14px;height:14px;border-width:2px"></div> جارٍ التوليد...';
+  document.getElementById('summaryContent').style.display = 'none';
+  document.getElementById('summaryLoading').style.display = 'block';
+
+  try {
+    const res = await fetch(`${API_BASE || window.location.origin}/admin/books/${bookId}/summarize`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ lang: 'arabic' })
+    });
+    const json = await res.json();
+    if (!res.ok) throw new Error(json.error || 'فشل توليد الملخص');
+
+    document.getElementById('summaryContent').innerHTML =
+      `<div class="summary-text">${escHtml(json.summary).replace(/\n/g, '<br>')}</div>`;
+    document.getElementById('summaryContent').style.display = 'block';
+    document.getElementById('summaryLoading').style.display = 'none';
+
+    btn.innerHTML = '<i class="ti ti-refresh"></i> إعادة التوليد';
+    showToast('تم توليد الملخص وحفظه بنجاح');
+    loadAllBooks();
+  } catch (err) {
+    document.getElementById('summaryContent').innerHTML =
+      `<p style="color:#e53e3e;text-align:center;padding:20px">خطأ: ${escHtml(err.message)}</p>`;
+    document.getElementById('summaryContent').style.display = 'block';
+    document.getElementById('summaryLoading').style.display = 'none';
+    showToast('خطأ: ' + err.message, 'error');
+  } finally {
+    btn.disabled = false;
   }
 }
 

@@ -276,8 +276,8 @@
         </div>
         <div class="panel">
           <table class="data-table" id="allBooksTable">
-            <thead><tr><th>#</th><th>العنوان</th><th>التصنيف</th><th>تاريخ الإضافة</th><th>إجراء</th></tr></thead>
-            <tbody><tr><td colspan="5" style="text-align:center;color:#aaa;padding:20px">جارٍ التحميل...</td></tr></tbody>
+            <thead><tr><th>#</th><th>العنوان</th><th>التصنيف</th><th>تاريخ الإضافة</th><th>الملخص</th><th>إجراء</th></tr></thead>
+            <tbody><tr><td colspan="6" style="text-align:center;color:#aaa;padding:20px">جارٍ التحميل...</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -375,6 +375,40 @@
 </div>
 
 
+
+<!-- ══════════════════════════════
+     MODAL: ملخص الكتاب
+══════════════════════════════ -->
+<div id="summaryModal" class="modal-overlay" style="display:none">
+  <div class="modal-box" style="max-width:600px">
+    <div class="modal-head">
+      <h3><i class="ti ti-file-text"></i> ملخص الكتاب</h3>
+      <button class="modal-close" onclick="closeSummaryModal()" title="إغلاق">
+        <i class="ti ti-x"></i>
+      </button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="summaryBookId">
+      <div style="margin-bottom:12px">
+        <div style="font-size:14px;font-weight:600;color:#111" id="summaryBookTitle">—</div>
+      </div>
+      <div id="summaryContent" class="summary-content-box">
+        <p style="color:#aaa;text-align:center;padding:20px">لا يوجد ملخص بعد</p>
+      </div>
+      <div id="summaryLoading" style="display:none;text-align:center;padding:24px">
+        <div class="spinner" style="width:28px;height:28px;border-width:3px;margin:0 auto 12px"></div>
+        <p style="font-size:13px;color:#666">جارٍ توليد الملخص بواسطة الذكاء الاصطناعي...</p>
+        <p style="font-size:11px;color:#aaa;margin-top:4px">قد يستغرق هذا بضع ثوانٍ</p>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-secondary" onclick="closeSummaryModal()">إغلاق</button>
+      <button class="btn-add" id="generateSummaryBtn" onclick="generateSummary()">
+        <i class="ti ti-sparkles"></i> توليد ملخص
+      </button>
+    </div>
+  </div>
+</div>
 
 <!-- ══════════════════════════════
      MODAL: تغيير دور المستخدم
