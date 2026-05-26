@@ -2542,6 +2542,19 @@ def chat():
         # ── ينتظر: اسم الكتاب للتلخيص ──
         book = get_book_by_titre(resolved_input)
         if book:
+            stored_summary = get_book_summary(book["id"])
+            if stored_summary:
+                reply = stored_summary.strip()
+                add_to_history(user_id, "user", user_input, "text_summary")
+                add_to_history(user_id, "bot", reply)
+                _db_save(user_id, user_email, user_input, reply)
+                user_state[user_id] = None
+                return jsonify({
+                    "reply": reply,
+                    "intent": "text_summary",
+                    "state": user_state.get(user_id),
+                    "history_length": len(get_history(user_id))
+                })
             return jsonify({
                 "stream_required": True,
                 "stream_type": "summary",
@@ -2586,6 +2599,19 @@ def chat():
         else:
             book = get_book_by_titre(user_input)
             if book:
+                stored_summary = get_book_summary(book["id"])
+                if stored_summary:
+                    reply = stored_summary.strip()
+                    add_to_history(user_id, "user", user_input, "text_summary")
+                    add_to_history(user_id, "bot", reply)
+                    _db_save(user_id, user_email, user_input, reply)
+                    user_state[user_id] = None
+                    return jsonify({
+                        "reply": reply,
+                        "intent": "text_summary",
+                        "state": user_state.get(user_id),
+                        "history_length": len(get_history(user_id))
+                    })
                 return jsonify({
                     "stream_required": True,
                     "stream_type": "summary",
@@ -2663,6 +2689,19 @@ def chat():
                 if last_book and has_ref:
                     book = get_book_by_titre(last_book)
                     if book:
+                        stored_summary = get_book_summary(book["id"])
+                        if stored_summary:
+                            reply = stored_summary.strip()
+                            add_to_history(user_id, "user", user_input, "text_summary")
+                            add_to_history(user_id, "bot", reply)
+                            _db_save(user_id, user_email, user_input, reply)
+                            user_state[user_id] = None
+                            return jsonify({
+                                "reply": reply,
+                                "intent": "text_summary",
+                                "state": user_state.get(user_id),
+                                "history_length": len(get_history(user_id))
+                            })
                         return jsonify({
                             "stream_required": True,
                             "stream_type": "summary",
