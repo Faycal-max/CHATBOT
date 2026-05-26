@@ -51,9 +51,9 @@ async function testApiConnection() {
 }
 
 
-const CAT_COLORS = ['#2ee8a5','#378add','#ef9f27','#d4537e','#888780','#a78bfa','#fb923c','#34d399'];
+const CAT_COLORS = ['#3b82f6','#378add','#ef9f27','#d4537e','#888780','#a78bfa','#fb923c','#60a5fa'];
 const BOOK_COLORS = [
-  'linear-gradient(135deg,#2ee8a5,#00c17a)',
+  'linear-gradient(135deg,#3b82f6,#1a3fa0)',
   'linear-gradient(135deg,#378add,#185fa5)',
   'linear-gradient(135deg,#d4537e,#72243e)',
   'linear-gradient(135deg,#ef9f27,#854f0b)',
@@ -232,7 +232,7 @@ function initSettingsPage() {
     localStorage.setItem('api_base', API_BASE);
     if (msg) {
       msg.textContent = '✅ تم الحفظ — جاري تحديث الصفحة...';
-      msg.style.color = '#007a50';
+      msg.style.color = '#1a3fa0';
     }
 
     // إعادة تحميل الصفحة لتطبيق التغييرات
@@ -555,7 +555,7 @@ async function loadUsers() {
     users.forEach((u, i) => {
       const isAdmin  = (u.role || '').toLowerCase() === 'admin';
       const rolePill = isAdmin
-        ? `<span class="status-pill sp-active" style="background:rgba(0,193,122,.13);color:#007a50">🛡️ Admin</span>`
+        ? `<span class="status-pill sp-active" style="background:rgba(37,99,235,.13);color:#1a3fa0">🛡️ Admin</span>`
         : `<span class="status-pill sp-returned" style="background:rgba(55,138,221,.12);color:#185fa5">👤 User</span>`;
 
       tbody.insertAdjacentHTML('beforeend', `
@@ -594,7 +594,7 @@ function openRoleModal(id, name, email, currentRole) {
 
   const isAdmin = (currentRole || '').toLowerCase() === 'admin';
   document.getElementById('roleCurrentBadge').innerHTML = isAdmin
-    ? `<span class="status-pill sp-active" style="background:rgba(0,193,122,.13);color:#007a50">🛡️ Admin</span>`
+    ? `<span class="status-pill sp-active" style="background:rgba(37,99,235,.13);color:#1a3fa0">🛡️ Admin</span>`
     : `<span class="status-pill sp-returned" style="background:rgba(55,138,221,.12);color:#185fa5">👤 User</span>`;
 
   document.getElementById('roleSelect').value = isAdmin ? 'admin' : 'user';
@@ -849,7 +849,7 @@ async function doUploadFile() {
       if (res.ok) {
         resultDiv.innerHTML = `
           <div style="background:#f0fdf9;border:1px solid #a7f3d0;border-radius:8px;padding:16px;direction:rtl">
-            <p style="font-weight:600;color:#007a50;margin-bottom:6px">✅ تم حفظ الكتاب بنجاح</p>
+            <p style="font-weight:600;color:#1a3fa0;margin-bottom:6px">✅ تم حفظ الكتاب بنجاح</p>
             <p style="font-size:12.5px;color:#555">العنوان: <strong>${escHtml(json.titre || selectedFile.name)}</strong></p>
             <p style="font-size:12.5px;color:#555">عدد المقاطع: <strong>${json.chunks || '—'}</strong></p>
             <button onclick="clearFile()" class="btn-add" style="margin-top:12px">
@@ -896,7 +896,7 @@ function showToast(msg, type = 'success') {
   t.id = '__toast';
   const bg  = type === 'error' ? '#fff0f0' : '#f0fdf9';
   const bdr = type === 'error' ? '#fca5a5' : '#a7f3d0';
-  const clr = type === 'error' ? '#a32d2d' : '#007a50';
+  const clr = type === 'error' ? '#a32d2d' : '#1a3fa0';
   t.style.cssText = `position:fixed;top:14px;left:50%;transform:translateX(-50%);
     background:${bg};border:1px solid ${bdr};border-radius:8px;
     padding:10px 22px;font-size:13px;color:${clr};z-index:9999;
